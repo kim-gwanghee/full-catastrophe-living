@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Full Catastrophe Living — 존 카밧진</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Noto+Serif+KR:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+:root{
+  --bg:#F5F1E8;--bg2:#FFFFFF;--bg3:#F9F7F2;
+  --text1:#1A1A1A;--text2:#4A4A4A;--text3:#757575;
+  --accent:#E85D04;--accent2:#DC5203;--border:#E0E0E0;
+  --font-en:'Playfair Display',Georgia,serif;
+  --font-ko:'Noto Serif KR','Apple SD Gothic Neo',serif;
+  --font-body:'Pretendard','Apple SD Gothic Neo',-apple-system,sans-serif;
+  --font-ui:'Inter',-apple-system,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text1);line-height:1.6}
+
+.header{background:var(--bg);padding:64px 32px 32px;text-align:center}
+.header-title{font-family:var(--font-en);font-size:4rem;font-weight:900;color:var(--text1);margin-bottom:16px;line-height:1.25}
+.header-subtitle{font-family:var(--font-body);font-size:1.125rem;font-weight:400;color:var(--text2);margin-bottom:8px}
+.header-stats{font-size:0.875rem;color:var(--text3);margin-top:16px}
+.header-stats span{font-weight:600;color:var(--accent)}
+
+.search-container{max-width:1280px;margin:0 auto;padding:24px 32px 16px}
+.search-wrapper{position:relative}
+.search-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none}
+.search-input{width:100%;padding:16px 24px 16px 48px;font-size:1rem;font-family:var(--font-body);border:2px solid var(--border);border-radius:8px;background:var(--bg2);transition:all 0.2s}
+.search-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,93,4,0.1)}
+
+.category-container{max-width:1280px;margin:0 auto;padding:16px 32px 24px}
+.category-buttons{display:flex;gap:12px;flex-wrap:wrap}
+.cat-btn{padding:8px 20px;font-size:0.875rem;font-weight:500;border:2px solid var(--border);border-radius:24px;background:var(--bg2);color:var(--text2);cursor:pointer;transition:all 0.2s;font-family:var(--font-body)}
+.cat-btn:hover{background:var(--bg3);border-color:var(--text3)}
+.cat-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600;box-shadow:0 2px 8px rgba(232,93,4,0.3)}
+
+.results-info{max-width:1280px;margin:0 auto;padding:0 32px 16px;font-size:0.875rem;color:var(--text3)}
+
+.grid-container{max-width:1280px;margin:0 auto;padding:16px 32px 64px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+@media(max-width:1024px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){
+  .grid{grid-template-columns:1fr}
+  .header-title{font-size:2.5rem}
+  .header,.search-container,.category-container,.grid-container,.results-info{padding-left:20px;padding-right:20px}
+}
+
+.card{background:var(--bg2);border-radius:12px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,0.05);transition:all 0.3s cubic-bezier(0.4,0,0.2,1);cursor:pointer;display:flex;flex-direction:column}
+.card:hover{box-shadow:0 12px 24px rgba(0,0,0,0.08),0 4px 8px rgba(0,0,0,0.04);transform:translateY(-8px)}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.card-tag{padding:4px 12px;border-radius:16px;font-size:0.75rem;font-weight:500;white-space:nowrap}
+.tag-강의{background:#FEF3E2;color:#B45309}
+.tag-명상{background:#E8F4E8;color:#2D6A4F}
+.card-num{font-size:0.75rem;color:var(--text3)}
+.card-title-ko{font-family:var(--font-ko);font-size:1.25rem;font-weight:700;color:var(--text1);margin-bottom:8px;line-height:1.375}
+.card-title-en{font-family:var(--font-ui);font-size:0.75rem;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px}
+.card-desc{font-size:0.875rem;line-height:1.625;color:var(--text2);margin-bottom:24px;flex-grow:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card-cta{display:flex;align-items:center;gap:8px;color:var(--accent);font-weight:600;font-size:0.875rem;transition:gap 0.2s}
+.card:hover .card-cta{gap:12px}
+.cta-arrow{transition:transform 0.2s}
+.card:hover .cta-arrow{transform:translateX(4px)}
+.no-results{text-align:center;padding:60px;color:var(--text3);grid-column:1/-1}
+
+#gridView{display:block}
+#detailView{display:none}
+.detail-inner{max-width:780px;margin:0 auto;padding:32px 32px 80px}
+.detail-back{display:inline-flex;align-items:center;gap:8px;color:var(--accent);font-weight:600;font-size:0.875rem;cursor:pointer;background:none;border:none;font-family:var(--font-body);padding:12px 0;margin-bottom:32px;transition:gap 0.2s}
+.detail-back:hover{gap:12px}
+.detail-header{margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid var(--border)}
+.detail-title{font-family:var(--font-ko);font-size:2.25rem;font-weight:700;color:var(--text1);line-height:1.3;margin-bottom:12px}
+.detail-title-en{font-family:var(--font-ui);font-size:0.875rem;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:16px}
+.detail-meta{display:flex;align-items:center;gap:16px;font-size:0.875rem;color:var(--text3)}
+.detail-content{font-size:1.125rem;line-height:1.8;color:var(--text1)}
+.detail-content p{margin-bottom:24px}
+.detail-content h1{font-family:var(--font-ko);font-size:2rem;font-weight:700;margin-bottom:12px;line-height:1.3}
+.detail-content h2{font-family:var(--font-ko);font-size:1.5rem;font-weight:700;margin-top:40px;margin-bottom:16px}
+.detail-content h3{font-family:var(--font-ko);font-size:1.25rem;font-weight:600;margin-top:32px;margin-bottom:12px}
+.detail-content hr{border:none;border-top:1px solid var(--border);margin:32px 0}
+.detail-content em{font-style:italic;color:var(--text2)}
+.detail-content strong{font-weight:700}
+.detail-content blockquote{border-left:3px solid var(--accent);padding-left:24px;margin:24px 0;color:var(--text2);font-style:italic}
+.loading{text-align:center;padding:80px;color:var(--text3);font-style:italic}
+.error-msg{color:var(--text3);padding:40px 0;line-height:1.9}
+.error-msg code{background:var(--bg3);padding:8px 12px;border-radius:6px;display:inline-block;margin-top:8px;font-family:monospace;font-size:0.85rem}
+.summary-section{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:32px;margin-bottom:40px}
+.summary-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.summary-title{font-family:var(--font-ko);font-size:1.125rem;font-weight:700;color:var(--text1);display:flex;align-items:center;gap:12px}
+.ai-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;font-size:0.7rem;font-weight:600;padding:4px 10px;border-radius:12px;white-space:nowrap;letter-spacing:0.03em}
+.summary-body{font-size:1rem;line-height:1.8;color:var(--text2)}
+.summary-body p{margin-bottom:16px}
+.summary-body p:last-child{margin-bottom:0}
+</style>
+</head>
+<body>
+
+<div id="gridView">
+  <div class="header">
+    <h1 class="header-title">Full Catastrophe Living</h1>
+    <p class="header-subtitle">존 카밧진의 마음챙김 명상</p>
+    <p class="header-stats">전체 <span>20</span>강의 · 안내 명상 <span>7</span>편 · 강의 <span>13</span>편</p>
+  </div>
+
+  <div class="search-container">
+    <div class="search-wrapper">
+      <svg class="search-icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input class="search-input" type="text" id="searchInput" placeholder="강의 제목, 키워드로 검색...">
+    </div>
+  </div>
+
+  <div class="category-container">
+    <div class="category-buttons">
+      <button class="cat-btn active" data-filter="전체">전체 <span style="font-size:0.7rem;opacity:0.7">20</span></button>
+      <button class="cat-btn" data-filter="강의">강의 <span style="font-size:0.7rem;opacity:0.7">13</span></button>
+      <button class="cat-btn" data-filter="안내 명상">안내 명상 <span style="font-size:0.7rem;opacity:0.7">7</span></button>
+    </div>
+  </div>
+
+  <div class="results-info" id="resultsInfo">총 20개의 강의</div>
+
+  <div class="grid-container">
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
+
+<div id="detailView">
+  <div class="detail-inner">
+    <button class="detail-back" onclick="showGrid()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 12H5M5 12l7-7M5 12l7 7"/></svg>
+      목록으로 돌아가기
+    </button>
+    <div class="detail-header" id="detailHeader"></div>
+    <div class="summary-section" id="summarySection" style="display:none">
+      <div class="summary-header">
+        <div class="summary-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          요약
+        </div>
+        <span class="ai-badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+          AI 생성 요약
+        </span>
+      </div>
+      <div class="summary-body" id="summaryContent"></div>
+    </div>
+    <div class="detail-content" id="detailContent"></div>
+  </div>
+</div>
+
+<script>
+const LESSONS = [
+  {id:1,file:'01_강사_소개.md',title:'강사 소개',titleEn:'Meet Your Instructor',type:'강의',desc:'명상에서 자리를 잡는다는 것은 하나의 선언입니다. 당신이 교육과정입니다.',summary:'존 카밧진은 40년간 MBSR(마음챙김 기반 스트레스 감소) 프로그램을 이끌어온 창시자다. 이 강의의 핵심 메시지는 단순하다—달라이 라마나 어떤 영웅도 될 필요가 없으며, 당신이 가진 유일한 기회는 자기 자신이 되는 것이다.\n\n마음챙김으로 오게 되는 동기는 다양하지만, 중요한 것은 문으로 들어서는 것뿐이다. 숨을 쉬고 있다면 이 강좌는 당신을 위한 것이며, 당신은 이미 있는 그대로 완벽하다.'},
+  {id:2,file:'02_마음챙김_안내.md',title:'마음챙김 안내',titleEn:'What is Mindfulness',type:'강의',desc:'의도적으로, 지금 이 순간에, 판단하지 않고 주의를 기울임으로써 생겨나는 알아차림.',summary:'마음챙김의 실용적 정의: "의도적으로, 지금 이 순간에, 판단하지 않고 주의를 기울임으로써 생겨나는 알아차림." 여기서 \'비판단\'은 판단이 생기지 않는다는 뜻이 아니라, 우리가 얼마나 판단적인지를 알아차리고 그 판단 자체를 판단하지 않는다는 의미다.\n\n알아차림은 인간의 초능력이다. 마음챙김은 불교에만 속하지 않으며 중력의 법칙처럼 보편적이다. 우리는 인간 존재(human being)이지 인간 행동(human doing)이 아니며, 명상은 존재의 공간에 머무는 방법이다.'},
+  {id:3,file:'03_마음챙김의_태도적_기초.md',title:'마음챙김의 태도적 기초',titleEn:'Attitudinal Foundations',type:'강의',desc:'비판단, 인내, 초심, 신뢰, 비추구, 수용—여섯 가지 태도적 기초.',summary:'마음챙김 수련을 지탱하는 여섯 가지 태도적 기초를 소개한다. 비판단(Non-judging), 인내(Patience), 초심(Beginner\'s Mind), 신뢰(Trust), 비추구(Non-striving), 수용(Acceptance)이 그것이다.\n\n이 요소들은 억지로 강요하는 것이 아니라 가슴에 새겨두는 것이다. 수용은 수동적 체념이 아니며, 비추구는 게으름이 아니다. 스즈키 로시의 말처럼 "초심에는 많은 가능성이 있다. 전문가의 마음에는 몇 가지밖에 없다."'},
+  {id:4,file:'04_명상_안내.md',title:'명상 안내',titleEn:'Introduction to Meditation',type:'강의',desc:'공식 명상과 비공식 명상, 존재와 행동의 균형. 소로의 의도적인 삶에 대하여.',summary:'공식 명상(이름이 있는 수련—바디 스캔, 앉기 명상 등)과 비공식 명상(삶 자체)의 차이를 명확히 한다. 공식 수련에 뿌리를 두지 않고 "삶이 수행"이라고 말하는 것은 자기기만일 수 있다.\n\n소로는 월든 연못에서 말했다: "나는 의도적으로 살기 위해 숲으로 갔다. 내가 죽을 때 내가 살지 않았다는 것을 발견하지 않기 위해." 명상은 인간의 유일한 비행동이며, 존재와 행동이 하나가 될 때까지 이 두 영역을 함께 가져가는 것이 목표다.'},
+  {id:5,file:'05_안내_명상_드롭인.md',title:'안내 명상: 드롭인',titleEn:'Guided Meditation: Drop In',type:'안내 명상',desc:'호흡의 파도 위에 올라타며, 지금 이 순간 몸 안에 머무는 첫 명상.',summary:'첫 공식 안내 명상으로, 호흡을 닻으로 삼아 현재 순간에 뿌리 내리는 수련이다. 배, 콧구멍, 가슴 중 호흡이 가장 생생하게 느껴지는 곳을 찾아 그곳에 머문다.\n\n마음이 방황하는 것은 명상 실패가 아니라 커리큘럼의 일부다. 알아차리는 그 순간이 이미 마음챙김이다. 자책하지 않고 부드럽게 돌아오는 연습—이것이 윌리엄 제임스가 말한 "방황하는 주의를 반복해서 되돌리는 능력"이다.'},
+  {id:6,file:'06_명상_중_생각_다루기.md',title:'명상 중 생각 다루기',titleEn:'Working with Thoughts',type:'강의',desc:'생각은 파도, 알아차림은 광활한 바다. 거울처럼 생각을 바라보기.',summary:'명상은 마음을 비우는 것이 아니다. 생각은 파도이고 알아차림은 광활한 바다—허리케인 같은 파도가 치더라도 20~30미터 아래는 항상 고요하다. 명상은 이 더 깊은 고요로 접근하는 법을 배우는 것이다.\n\n생각을 거울처럼 대하라. 거울은 앞에 오는 것을 반영하되 붙잡거나 밀어내지 않는다. 1890년 윌리엄 제임스는 말했다: "방황하는 주의를 반복해서 되돌리는 능력은 판단, 인격, 의지의 진정한 뿌리다."'},
+  {id:7,file:'07_명상_자세.md',title:'명상 자세',titleEn:'Meditation Posture',type:'강의',desc:'깨어남과 품위를 구현하는 자세, 앉기와 누워서 하는 명상, 시체 자세(Savasana).',summary:'명상 자세의 핵심은 "깨어남과 품위를 구현하는" 것이다. 바닥, 의자, 어디에 앉든 무방하다. 무드라(손의 위치)는 각각 다른 에너지 서명을 가지며, 자리를 잡기 전 의도를 조율하는 데 도움이 된다.\n\n누워서 하는 명상은 강력하지만 과소평가된다. 84,000가지 요가 자세 중 시체 자세(Savasana)가 단연코 가장 어렵다—진정으로 포함된 것이 과거와 미래에 대한 죽음이기 때문이다. 그래야만 현재 순간으로 완전히 깨어날 수 있다.'},
+  {id:8,file:'08_안내_명상_깨어남.md',title:'안내 명상: 깨어남',titleEn:'Guided Meditation: Falling Awake',type:'안내 명상',desc:'아침 시체 자세에서 몸과 함께 깨어나는 명상.',summary:'알람을 10분 일찍 맞추고, 침대에서 시체 자세로 깨어나는 연습이다. 바닥에 닿기 전에 이미 자동 조종으로 뛰어나가는 대신, 들숨에 배가 올라오고 날숨에 내려가는 것을 느끼며 깨어남을 완성한다.\n\n손에서 발로, 왼쪽에서 오른쪽으로, 신체 각 부위에 순차적으로 주의를 기울이며 악기를 조율하듯 하루를 시작한다. 이 짧은 수련이 하루 전체에 마음챙김의 모멘텀을 만들어준다.'},
+  {id:9,file:'09_안내_명상_웰컴_매트.md',title:'안내 명상: 웰컴 매트',titleEn:'Guided Meditation: Welcome Mat',type:'안내 명상',desc:'루미의 여인숙 시와 함께, 모든 경험에 웰컴 매트를 펼치기.',summary:'명상 커리큘럼은 무엇이든 일어나는 것 자체다. "이것만 아니면 좋은 명상을 할 텐데"라는 그 \'이것\'이 바로 웰컴 매트를 펼쳐야 할 완벽한 계기다. 루미의 900년 된 시 \'여인숙\'이 이를 설명한다—기쁨, 우울함, 수치심, 어두운 생각 모두 저 너머에서 보내진 안내자들이다.\n\n아시아 언어에서 마음과 가슴은 같은 단어다. 영어의 "mindfulness"에는 항상 "heartfulness"도 담겨 있어야 한다. 마음챙김과 가슴챙김은 한 마리 새의 두 날개다.'},
+  {id:10,file:'10_안내_명상_선택없는_알아차림.md',title:'안내 명상: 선택없는 알아차림',titleEn:'Choiceless Awareness',type:'안내 명상',desc:'특정 대상 없이 알아차림 자체에 쉬는 명상.',summary:'호흡이나 몸 감각 같은 특정 주의 대상을 내려놓고, 알아차림 자체에 쉬는 수련이다. 여인숙의 모든 문과 창문을 활짝 열어두는 것처럼, 생각이든 감각이든 소리든 일어나는 무엇이든 선택 없이 알아차린다.\n\n거울이 앞에 오는 것을 반영하듯, 마음에 드는지 여부와 상관없이 그냥 알아차린다. 알아차림은 항상 무한하고 광활하며, 경계도 중심도 없다. 방향을 잃으면 호흡이 항상 돌아올 수 있는 닻이다.'},
+  {id:11,file:'11_마음챙김과_스트레스.md',title:'마음챙김과 스트레스',titleEn:'Mindfulness and Stress',type:'강의',desc:'스트레스 반응 사이클과 마음챙김으로 지혜롭게 대응하기. 인드라의 그물.',summary:'스트레스는 자극과 자동적 반응 사이의 공간이 사라질 때 발생한다. 마음챙김은 그 공간을 회복하는 방법이다. \'자아화(self-ing)\'—모든 것을 자신과 연결지어 수축하는 패턴—가 스트레스의 핵심 메커니즘이다.\n\n인드라의 그물 비유: 우주의 모든 교차점에 보석이 있고, 각 보석은 다른 모든 보석을 반영한다. 우리 각각이 그러한 보석이다. 마음챙김은 이 상호연결성을 회복하는 길이다.'},
+  {id:12,file:'12_안내_명상_산.md',title:'안내 명상: 산',titleEn:'Guided Meditation: The Mountain',type:'안내 명상',desc:'모든 계절을 통해 흔들리지 않는 산처럼 앉는 명상.',summary:'자신이 산이 되는 명상이다. 봄의 꽃과 여름의 폭풍, 가을의 단풍과 겨울의 눈보라—산은 모든 계절을 있는 그대로 받아들이되 흔들리지 않는다.\n\n우리의 삶도 마찬가지다. 기쁨과 슬픔, 칭찬과 비난, 성공과 실패—모든 것이 지나간다. 그 어떤 날씨 속에서도 흔들리지 않는 내면의 안정성, 그것이 명상 수련이 계발하는 자질이다.'},
+  {id:13,file:'13_마음챙김_고통_그리고_괴로움.md',title:'마음챙김, 고통, 그리고 괴로움',titleEn:'Pain and Suffering',type:'강의',desc:'MBSR의 기원(1979), 고통과 괴로움을 구분하는 지혜.',summary:'1979년 존 카밧진은 병원 진료를 받아도 호전되지 않는 만성 통증 환자들을 위해 MBSR을 시작했다. 핵심 통찰은 고통(pain)과 괴로움(suffering)의 구분이다—고통 자체는 불가피하지만, 괴로움은 그것과 어떻게 관계 맺느냐에서 온다.\n\n"고통 × 저항 = 괴로움"이라는 공식이 있다. 마음챙김은 통증을 없애지 않는다. 대신 통증을 있는 그대로 알아차리며 저항을 줄임으로써 괴로움을 줄인다. 이것이 치료가 아닌 치유의 의미다.'},
+  {id:14,file:'14_안내_명상_바디스캔.md',title:'안내 명상: 바디 스캔',titleEn:'Guided Meditation: Body Scan',type:'안내 명상',desc:'발끝부터 정수리까지 몸 전체를 통과하는 긴 안내 명상.',summary:'왼발 엄지발가락에서 시작해 발 전체, 다리, 복부, 흉부, 어깨, 팔, 목, 얼굴을 거쳐 머리 꼭대기까지—몸 전체를 천천히 여행하는 긴 명상이다.\n\n각 부위에 주의를 기울이되, 특별한 감각을 만들어내려 하지 않는다. 느껴지면 느끼고, 아무것도 느껴지지 않아도 그것을 알아차린다. 몸과 친해지는 이 수련은 만성 통증, 불면, 스트레스 감소에 강력한 효과가 입증되어 있다.'},
+  {id:15,file:'15_마음챙김의_과학.md',title:'마음챙김의 과학',titleEn:'The Science of Mindfulness',type:'강의',desc:'텔로미어, fMRI, 후성유전학으로 본 명상의 과학적 증거.',summary:'마음챙김 연구는 폭발적으로 성장했다. 2019년 한 해에만 1,203편의 관련 논문이 발표되었다. 과학적 증거들은 명상이 텔로미어를 길게 하고(세포 노화 지연), 기본 모드 네트워크(마음 방황)를 약화시키며, 유전자 발현 패턴까지 바꿀 수 있음을 보여준다.\n\nfMRI 연구는 정기적 명상 수련자에서 전전두엽 피질이 두꺼워지고 편도체 반응성이 줄어드는 것을 보여준다. 과학은 수천 년의 지혜를 검증하고 있다.'},
+  {id:16,file:'16_마음챙김_하타_요가.md',title:'마음챙김 하타 요가',titleEn:'Mindful Hatha Yoga',type:'강의',desc:'강도, 균형, 유연성을 계발하는 마음챙김 요가 수련.',summary:'마음챙김 하타 요가는 단순한 스트레칭이 아니다. 각 자세에서 완전한 주의를 기울이며 몸의 한계를 존중하는 수련이다. 강도(strength), 균형(balance), 유연성(flexibility)—이 세 자질은 몸뿐만 아니라 마음의 자질이기도 하다.\n\n요가는 몸을 통해 마음챙김을 체화하는 강력한 경로다. 움직임 명상으로서 요가는 앉아서 하는 명상과 삶의 다른 영역을 연결하는 다리가 된다.'},
+  {id:17,file:'17_온전함_되찾기.md',title:'온전함 되찾기',titleEn:'Reclaiming Wholeness',type:'강의',desc:'에밀리 디킨슨과 데릭 월코트 시로 탐구하는 온전함 회복.',summary:'에밀리 디킨슨의 "뇌는 하늘보다 넓다"와 데릭 월코트의 "사랑 이후 사랑"을 통해 온전함의 의미를 탐구한다. 치유는 분열된 상태에서 온전함으로의 이동이다—반드시 증상의 제거를 의미하지 않는다.\n\n월코트의 시에서 낯선이처럼 문 앞에 선 자신을 다시 만나는 이미지—그것이 마음챙김이 가능하게 하는 귀환이다. 우리는 이야기들이 말하는 것보다 훨씬 더 크다.'},
+  {id:18,file:'18_안내_명상_자애.md',title:'안내 명상: 자애',titleEn:'Loving-Kindness',type:'안내 명상',desc:'자신과 모든 존재를 향한 조건 없는 사랑의 명상. 나오미 샤이합 나이의 친절 시.',summary:'자애(Loving-kindness) 명상은 자신을 향한 조건 없는 수용에서 시작해 모든 존재로 확장된다. "나에게 내적, 외적 해로움이 없기를. 나에게 가능한 한 건강하기를. 나에게 행복하고 만족하기를. 나에게 편안함과 안녕으로 살기를."\n\n나오미 샤이합 나이의 시 \'친절\'은 이 수련의 정수를 담는다: "친절이 가장 깊은 것이라는 것을 알기 전에, 슬픔이 또 다른 가장 깊은 것이라는 것을 알아야 합니다." 모든 마음챙김 수련은 궁극적으로 자애 수련이다.'},
+  {id:19,file:'19_세상_치유하기.md',title:'세상 치유하기',titleEn:'Healing the World',type:'강의',desc:'아인슈타인의 편지와 깨어남이 개인을 넘어 세상을 치유하는 방법.',summary:'개인의 깨어남은 세상을 치유하는 행위다. 아인슈타인은 한 슬픔에 빠진 아버지에게 편지를 썼다: "인간은 우주라는 전체의 일부이며... 자신을 나머지와 분리된 것으로 경험한다. 이것은 의식의 광학적 환상이다."\n\n자비의 원을 넓혀 모든 생명체를 포용하는 것—그것이 아인슈타인이 본 치유의 과제다. 마음챙김으로 깨어날 때, 우리는 자연스럽게 이 분리의 환상을 넘어선다.'},
+  {id:20,file:'20_마음챙김_수련_유지하기.md',title:'마음챙김 수련 유지하기',titleEn:'Sustaining Practice',type:'강의',desc:'수행의 끝은 없다—삶 자체가 수행이 되는 길.',summary:'이 과정의 끝은 시작이다. 수행의 끝이 없는 것처럼, 삶에—살아갈 삶이 있는 한—수행을 계속하고, 삶 자체가 교사가 되도록 한다.\n\n들숨 하나—새로운 시작. 날숨 하나—완전한 놓아버림. 그리고 다시 여기 있다. 진정한 수행은 불상처럼 앉아 있는 것이 아니라 당신의 삶이다. 그리고 그것은 단순한 제정신의 행위가 아니라, 사랑의 급진적 행위이기도 하다.'},
+];
+
+let currentFilter='전체',searchQuery='';
+
+function renderGrid(){
+  const filtered=LESSONS.filter(l=>{
+    const mf=currentFilter==='전체'||l.type===currentFilter;
+    const q=searchQuery.toLowerCase();
+    const ms=!q||l.title.includes(searchQuery)||l.titleEn.toLowerCase().includes(q)||l.desc.includes(searchQuery);
+    return mf&&ms;
+  });
+  document.getElementById('resultsInfo').textContent=`총 ${filtered.length}개의 강의`;
+  const grid=document.getElementById('grid');
+  if(!filtered.length){grid.innerHTML='<div class="no-results">검색 결과가 없습니다.</div>';return;}
+  grid.innerHTML=filtered.map(l=>{
+    const g=l.type==='안내 명상';
+    return `<div class="card" onclick="showDetail(${l.id})">
+      <div class="card-header">
+        <span class="card-tag ${g?'tag-명상':'tag-강의'}">${l.type}</span>
+        <span class="card-num">${String(l.id).padStart(2,'0')}</span>
+      </div>
+      <div class="card-title-ko">${l.title}</div>
+      <div class="card-title-en">${l.titleEn}</div>
+      <div class="card-desc">${l.desc}</div>
+      <div class="card-cta">읽기 <span class="cta-arrow">→</span></div>
+    </div>`;
+  }).join('');
+}
+
+async function showDetail(id){
+  const l=LESSONS.find(l=>l.id===id);if(!l)return;
+  document.getElementById('gridView').style.display='none';
+  document.getElementById('detailView').style.display='block';
+  window.scrollTo(0,0);
+  document.getElementById('detailHeader').innerHTML=`
+    <div class="detail-title">${l.title}</div>
+    <div class="detail-title-en">${l.titleEn}</div>
+    <div class="detail-meta"><span>${l.type}</span><span>강의 ${String(l.id).padStart(2,'0')}</span></div>`;
+  // Summary section
+  const summaryEl=document.getElementById('summarySection');
+  if(l.summary){
+    summaryEl.style.display='block';
+    document.getElementById('summaryContent').innerHTML=l.summary.split('\n\n').map(p=>`<p>${p}</p>`).join('');
+  }else{summaryEl.style.display='none';}
+
+  document.getElementById('detailContent').innerHTML='<div class="loading">불러오는 중...</div>';
+  try{
+    const res=await fetch('./'+l.file);
+    if(!res.ok)throw new Error();
+    const text=await res.text();
+    const body=text.replace(/^#[^\n]*\n+(\*\*[^\n]*\*\*\n+---\n+)?/,'');
+    document.getElementById('detailContent').innerHTML=marked.parse(body);
+  }catch{
+    document.getElementById('detailContent').innerHTML=`<div class="error-msg">
+      ⚠️ 로컬 서버가 필요합니다.<br><br>터미널에서 실행 후 <strong>http://localhost:8000</strong> 접속:<br>
+      <code>cd ~/Documents/AI/Meditation/Masterclass/translated && python3 -m http.server 8000</code>
+    </div>`;
+  }
+}
+
+function showGrid(){
+  document.getElementById('detailView').style.display='none';
+  document.getElementById('gridView').style.display='block';
+  window.scrollTo(0,0);
+}
+
+document.querySelectorAll('.cat-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter=btn.dataset.filter;
+    renderGrid();
+  });
+});
+document.getElementById('searchInput').addEventListener('input',e=>{searchQuery=e.target.value;renderGrid();});
+renderGrid();
+</script>
+</body>
+</html>
